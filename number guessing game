@@ -1,0 +1,71 @@
+import time 
+def choose_difficulty(): 
+    print("\n Select Difficulty Level") 
+    print("1. Easy (1–50)") 
+    print("2. Medium (1–100)") 
+    print("3. Hard (1–500)") 
+    print("4. Custom Range") 
+    choice = input("Enter your choice (1–4): ") 
+    if choice == "1": 
+        return 1, 50 
+    elif choice == "2": 
+        return 1, 100 
+    elif choice == "3": 
+        return 1, 500 
+    elif choice == "4": 
+        while True: 
+            try: 
+                low = int(input("Enter start of range: ")) 
+                high = int(input("Enter end of range: ")) 
+                if low < high: 
+                    return low, high 
+                print(" Start must be less than End. Try again.") 
+            except: 
+                print(" Enter valid integers only!") 
+    else: 
+        print(" Invalid choice! Default Medium mode selected.") 
+        return 1, 100 
+def play_game(): 
+    low, high = choose_difficulty() 
+    original_low, original_high = low, high 
+    print(f"\nThink of a number between {low} and {high}.") 
+    input("Press ENTER when ready...") 
+    attempts = 0 
+    max_attempts = int((high - low).bit_length() * 1.5)  # heuristic attempt cap 
+    while low <= high: 
+        attempts += 1 
+        guess = (low + high) // 2   
+        print(f"\n AI Thinking...", end="") 
+        time.sleep(0.6) 
+        print(f" I guess: {guess}") 
+        print(f"(Attempt {attempts}/{max_attempts})") 
+        feedback = input("Your clue (h=Higher, l=Lower, c=Correct): ").lower() 
+        if feedback == "c": 
+            print("\n Correct Guess!") 
+            print(f” Your number was: {guess}") 
+            print(f"Attempts used: {attempts}") 
+            score = max(0, 100 - attempts * 10) 
+            print(f" AI Intelligence Score: {score}/100") 
+            return 
+        elif feedback == "h": 
+            low = guess + 1 
+        elif feedback == "l": 
+            high = guess - 1 
+        else: 
+            print(" Invalid input! Use h/l/c only!") 
+            attempts -= 1 
+            continue 
+        if low > high: 
+            print("\n ERROR: Your hints contradict! You confused the AI 🎮") 
+            print(" Restart with correct clues.") 
+            return 
+        if attempts >= max_attempts: 
+            print("\nAttempt limit reached!") 
+            print(" AI could not guess within heuristic bounds.") 
+            return 
+while True: 
+    play_game() 
+    again = input("\nPlay again? (y/n): ").lower() 
+    if again != 'y': 
+        print("\nThanks for playing! ") 
+        break 
